@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Режим 3: Three.js + WebXR</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
+</head>
+<body class="ar-body">
+  <canvas id="ar-canvas"></canvas>
+
+  <div class="hud">
+    <div class="hud-metrics" id="hud-metrics">Проверка WebXR...</div>
+    <div class="hud-controls">
+      <button class="hud-btn primary" id="btn-start-xr">Старт WebXR AR</button>
+      <button class="hud-btn" id="btn-csv">CSV</button>
+      <button class="hud-btn" id="btn-json">JSON</button>
+      <button class="hud-btn" onclick="window.location.href='../index.html'">Назад</button>
+    </div>
+  </div>
+
+  <div class="hud-status" id="hud-status">Нажмите «Старт WebXR AR» для поиска поверхности</div>
+
+  <script src="../js/benchmark-profiles.js"></script>
+  <script src="../js/telemetry.js"></script>
+  <script src="../js/ar-webxr.js"></script>
+</body>
+</html>

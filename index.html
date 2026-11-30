@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>WebAR Energy Benchmark</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>WebAR Energy Benchmark</h1>
+      <p class="subtitle">Стенд для оценки производительности и энергопотребления WebAR на мобильных устройствах</p>
+    </header>
+
+    <section class="panel" id="device-info">
+      <h2>Параметры устройства</h2>
+      <div class="info-grid">
+        <div class="info-item"><span>Платформа:</span><strong id="info-platform">-</strong></div>
+        <div class="info-item"><span>Экран / DPR:</span><strong id="info-screen">-</strong></div>
+        <div class="info-item"><span>Поддержка WebXR:</span><strong id="info-webxr">Проверка...</strong></div>
+        <div class="info-item"><span>Battery API:</span><strong id="info-battery">Проверка...</strong></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Профиль нагрузки</h2>
+      <div class="profile-buttons" id="profile-selector">
+        <button class="btn-profile" data-profile="high">Высокая нагрузка</button>
+        <button class="btn-profile active" data-profile="balanced">Сбалансированный</button>
+        <button class="btn-profile" data-profile="eco">Энергосбережение</button>
+      </div>
+      <div class="settings-grid">
+        <label>
+          <span>Максимум DPR</span>
+          <select id="cfg-dpr">
+            <option value="1">1.0 (экономный)</option>
+            <option value="1.5" selected>1.5 (средний)</option>
+            <option value="2">2.0 (высокий)</option>
+            <option value="3">Нативный (до 3.0)</option>
+          </select>
+        </label>
+        <label>
+          <span>Целевой FPS</span>
+          <select id="cfg-fps">
+            <option value="24">24 FPS</option>
+            <option value="30" selected>30 FPS</option>
+            <option value="60">60 FPS</option>
+          </select>
+        </label>
+        <label>
+          <span>Разрешение камеры</span>
+          <select id="cfg-cam">
+            <option value="640x480" selected>640x480</option>
+            <option value="1280x720">1280x720</option>
+            <option value="1920x1080">1920x1080</option>
+          </select>
+        </label>
+        <label>
+          <span>Сложность сцены (объектов)</span>
+          <select id="cfg-objects">
+            <option value="5">5 (низкая)</option>
+            <option value="20" selected>20 (средняя)</option>
+            <option value="60">60 (высокая)</option>
+          </select>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="cfg-shadows">
+          <span>Динамические тени (ShadowMap)</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="cfg-pause-idle" checked>
+          <span>Пауза рендера при потере трекинга</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Тестовые режимы WebAR</h2>
+      <div class="modes-grid">
+        <div class="mode-card">
+          <h3>Режим 1: A-Frame + AR.js</h3>
+          <p>Декларативный подход на базе HTML-компонентов и маркерного трекинга Hiro. Подходит для оценки базовой нагрузки фреймворка.</p>
+          <button class="btn-launch" data-mode="modes/aframe-ar.html">Запустить режим 1</button>
+        </div>
+        <div class="mode-card">
+          <h3>Режим 2: Three.js + CV</h3>
+          <p>Императивный рендеринг на чистом Three.js с управляемым видеопотоком, контролем DPR, ограничением FPS и подсчетом вызовов WebGL.</p>
+          <button class="btn-launch" data-mode="modes/three-cv.html">Запустить режим 2</button>
+        </div>
+        <div class="mode-card">
+          <h3>Режим 3: Three.js + WebXR</h3>
+          <p>Нативный безмаркерный AR через WebXR Device API (hit-test). При отсутствии поддержки на устройстве запускается режим совместимости.</p>
+          <button class="btn-launch" data-mode="modes/three-webxr.html">Запустить режим 3</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/benchmark-profiles.js"></script>
+  <script src="js/launcher.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Режим 2: Three.js + CV</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
+</head>
+<body class="ar-body">
+  <video id="camera-video" autoplay playsinline muted></video>
+  <canvas id="ar-canvas"></canvas>
+
+  <div class="hud">
+    <div class="hud-metrics" id="hud-metrics">Запуск камеры...</div>
+    <div class="hud-controls">
+      <button class="hud-btn" id="btn-toggle-track">Имитация потери трекинга</button>
+      <button class="hud-btn primary" id="btn-csv">CSV</button>
+      <button class="hud-btn" id="btn-json">JSON</button>
+      <button class="hud-btn" onclick="window.location.href='../index.html'">Назад</button>
+    </div>
+  </div>
+
+  <div class="hud-status" id="hud-status">Оптимизированный конвейер Three.js</div>
+
+  <script src="../js/benchmark-profiles.js"></script>
+  <script src="../js/telemetry.js"></script>
+  <script src="../js/ar-three-cv.js"></script>
+</body>
+</html>
