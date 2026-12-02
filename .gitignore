@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+webar_analysis_output/
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
