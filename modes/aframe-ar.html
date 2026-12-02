@@ -4,6 +4,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>Режим 1: A-Frame + AR.js</title>
+  <script>
+    (function () {
+      const showErr = (msg) => {
+        let box = document.getElementById("debug-err-box");
+        if (!box) {
+          box = document.createElement("pre");
+          box.id = "debug-err-box";
+          box.style.cssText = "position:fixed;top:0;left:0;right:0;max-height:45vh;overflow:auto;z-index:99999;background:rgba(150,0,0,0.92);color:#fff;font-size:12px;padding:8px;margin:0;white-space:pre-wrap;";
+          document.documentElement.appendChild(box);
+        }
+        box.textContent += msg + "\n";
+      };
+      window.addEventListener("error", (e) => showErr("ERR: " + e.message));
+      window.addEventListener("unhandledrejection", (e) => showErr("PROMISE: " + e.reason));
+      const origErr = console.error;
+      console.error = function (...args) {
+        showErr("CONSOLE: " + args.map(String).join(" "));
+        origErr.apply(console, args);
+      };
+    })();
+  </script>
   <link rel="stylesheet" href="../css/styles.css">
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
