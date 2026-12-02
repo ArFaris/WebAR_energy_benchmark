@@ -1,137 +1,98 @@
 (function () {
   const statusEl = document.getElementById("hud-status");
-  const sceneEl = document.querySelector("a-scene");
-  const markerEl = document.querySelector("a-marker");
 
-  function setStatus(text) {
-    if (statusEl) {
-      statusEl.textContent = text;
-    }
+  if (window.__scriptErr) {
+    statusEl.textContent = "Ошибка загрузки скрипта: " + window.__scriptErr;
+    return;
   }
 
-  window.addEventListener("error", (e) => {
-    setStatus("Ошибка: " + e.message);
+  if (!window.AFRAME) {
+    statusEl.textContent = "Ошибка: A-Frame не инициализирован";
+    return;
+  }
+
+  const config = window.parseBenchmarkConfig();
+  const hudEl = document.getElementById("hud-metrics");
+  const sceneEl = document.getElementById("ar-scene");
+  const markerEl = document.getElementById("hiro-marker");
+  const rootEl = document.getElementById("model-root");
+
+  const telemetry = new window.WebARTelemetry("aframe_arjs", config, hudEl);
+  const targetDpr = Math.min(window.devicePixelRatio || 1, config.dpr);
+  let markerVisible = false;
+  let loopStarted = false;
+
+  rootEl.setAttribute(
+    "animation",
+    "property: rotation; to: 0 360 0; loop: true; dur: 4000; easing: linear"
+  );
+
+  const fragment = document.createDocumentFragment();
+  for (let i = 0; i < config.objects; i++) {
+    const angle = (i / config.objects) * Math.PI * 2;
+    const radius = 0.45 + (i % 3) * 0.22;
+    const box = document.createElement("a-box");
+    box.setAttribute(
+      "position",
+      `${(Math.cos(angle) * radius).toFixed(3)} ${(0.25 + (i % 4) * 0.15).toFixed(3)} ${(Math.sin(angle) * radius).toFixed(3)}`
+    );
+    box.setAttribute("scale", "0.18 0.18 0.18");
+    box.setAttribute("color", i % 2 === 0 ? "#2563eb" : "#10b981");
+    fragment.appendChild(box);
+  }
+  rootEl.appendChild(fragment);
+
+  markerEl.addEventListener("markerFound", () => {
+    markerVisible = true;
+    statusEl.textContent = "Маркер Hiro найден: активный рендеринг";
   });
 
-  const config =
-    window.WebARProfiles && typeof window.WebARProfiles.getConfigFromUrl === "function"
-      ? window.WebARProfiles.getConfigFromUrl()
-      : { profile: "balanced", dpr: 1.5, fps: 30, objects: 20, shadows: false };
+  markerEl.addEventListener("markerLost", () => {
+    markerVisible = false;
+    statusEl.textContent = "Маркер потерян: ожидание Hiro";
+  });
 
-  const telemetry =
-    typeof window.TelemetryLogger === "function"
-      ? new window.TelemetryLogger("aframe_arjs", config)
-      : window.WebARTelemetry && typeof window.WebARTelemetry.create === "function"
-        ? window.WebARTelemetry.create("aframe_arjs", config)
-        : null;
+  window.addEventListener("camera-error", (e) => {
+    const reason = e && e.detail && e.detail.error ? e.detail.error.message || e.detail.error.name : "нет доступа";
+    statusEl.textContent = "Ошибка камеры AR.js: " + reason;
+  });
 
-  let markerVisible = false;
-
-  function populateScene() {
-    if (!markerEl) {
-      return;
+  function applyPixelRatio(renderer) {
+    if (renderer && Math.abs(renderer.getPixelRatio() - targetDpr) > 0.01) {
+      renderer.setPixelRatio(targetDpr);
     }
-
-    const oldGroup = document.getElementById("benchmark-group");
-    if (oldGroup) {
-      oldGroup.remove();
-    }
-
-    const group = document.createElement("a-entity");
-    group.setAttribute("id", "benchmark-group");
-    group.setAttribute(
-      "animation",
-      "property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"
-    );
-
-    const count = Number(config.objects) || 20;
-    for (let i = 0; i < count; i++) {
-      const box = document.createElement("a-box");
-      const angle = (i / count) * Math.PI * 2;
-      const radius = 0.35 + (i % 4) * 0.18;
-      const x = (Math.cos(angle) * radius).toFixed(2);
-      const y = (0.15 + (i % 3) * 0.2).toFixed(2);
-      const z = (Math.sin(angle) * radius).toFixed(2);
-
-      box.setAttribute("position", `${x} ${y} ${z}`);
-      box.setAttribute("scale", "0.14 0.14 0.14");
-      box.setAttribute("color", i % 2 === 0 ? "#2563eb" : "#10b981");
-      box.setAttribute("segments-width", "1");
-      box.setAttribute("segments-height", "1");
-      box.setAttribute("segments-depth", "1");
-      group.appendChild(box);
-    }
-
-    markerEl.appendChild(group);
   }
 
-  if (markerEl) {
-    markerEl.addEventListener("markerFound", () => {
-      markerVisible = true;
-      setStatus("Маркер Hiro найден: активный рендеринг");
-    });
-
-    markerEl.addEventListener("markerLost", () => {
-      markerVisible = false;
-      setStatus("Наведите камеру на маркер Hiro");
-    });
+  function monitorLoop() {
+    const t0 = performance.now();
+    const renderer = sceneEl.renderer || null;
+    applyPixelRatio(renderer);
+    const jsDuration = performance.now() - t0;
+    telemetry.recordFrame(jsDuration, renderer);
+    requestAnimationFrame(monitorLoop);
   }
 
-  function applyRendererSettings() {
-    if (!sceneEl) {
+  function startLoop() {
+    if (loopStarted) {
       return;
     }
-
-    if (sceneEl.renderer) {
-      const targetDpr = Math.min(window.devicePixelRatio || 1, Number(config.dpr) || 1.5);
-      sceneEl.renderer.setPixelRatio(targetDpr);
-    }
-
+    loopStarted = true;
+    applyPixelRatio(sceneEl.renderer || null);
     if (sceneEl.canvas) {
       sceneEl.canvas.addEventListener("webglcontextlost", (e) => {
         e.preventDefault();
-        setStatus("Ошибка: потерян контекст WebGL");
+        statusEl.textContent = "Ошибка: потерян контекст WebGL";
       });
     }
-  }
-
-  function monitorLoop(now) {
-    requestAnimationFrame(monitorLoop);
-
-    const jsStart = performance.now();
-    let drawCalls = 0;
-    let triangles = 0;
-
-    if (sceneEl && sceneEl.renderer && sceneEl.renderer.info) {
-      drawCalls = sceneEl.renderer.info.render.calls || 0;
-      triangles = sceneEl.renderer.info.render.triangles || 0;
-    }
-
-    const jsTime = performance.now() - jsStart;
-
-    if (telemetry && typeof telemetry.tick === "function") {
-      telemetry.tick({
-        now,
-        jsTimeMs: jsTime,
-        drawCalls,
-        triangles,
-        active: markerVisible
-      });
-    }
-  }
-
-  function start() {
-    applyRendererSettings();
-    populateScene();
-    setStatus("Наведите камеру на маркер Hiro");
     requestAnimationFrame(monitorLoop);
   }
 
-  if (sceneEl) {
-    if (sceneEl.hasLoaded) {
-      start();
-    } else {
-      sceneEl.addEventListener("loaded", start);
-    }
+  document.getElementById("btn-csv").addEventListener("click", () => telemetry.exportCSV());
+  document.getElementById("btn-json").addEventListener("click", () => telemetry.exportJSON());
+
+  if (sceneEl.hasLoaded) {
+    startLoop();
+  } else {
+    sceneEl.addEventListener("loaded", startLoop);
   }
 })();

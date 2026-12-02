@@ -4,31 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>Режим 1: A-Frame + AR.js</title>
-  <script>
-    (function () {
-      const showErr = (msg) => {
-        let box = document.getElementById("debug-err-box");
-        if (!box) {
-          box = document.createElement("pre");
-          box.id = "debug-err-box";
-          box.style.cssText = "position:fixed;top:0;left:0;right:0;max-height:45vh;overflow:auto;z-index:99999;background:rgba(150,0,0,0.92);color:#fff;font-size:12px;padding:8px;margin:0;white-space:pre-wrap;";
-          document.documentElement.appendChild(box);
-        }
-        box.textContent += msg + "\n";
-      };
-      window.addEventListener("error", (e) => showErr("ERR: " + e.message));
-      window.addEventListener("unhandledrejection", (e) => showErr("PROMISE: " + e.reason));
-      const origErr = console.error;
-      console.error = function (...args) {
-        showErr("CONSOLE: " + args.map(String).join(" "));
-        origErr.apply(console, args);
-      };
-    })();
-  </script>
   <link rel="stylesheet" href="../css/styles.css">
-  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
-  <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js" onerror="window.__scriptErr='A-Frame CDN'"></script>
+  <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js" onerror="window.__scriptErr='AR.js CDN'"></script>
 </head>
 <body class="ar-body">
   <div class="hud">
@@ -46,8 +24,8 @@
     id="ar-scene"
     embedded
     vr-mode-ui="enabled: false"
-    renderer="antialias: false; precision: mediump; powerPreference: high-performance;"
-    arjs="sourceType: webcam; sourceWidth: 640; sourceHeight: 480; displayWidth: 640; displayHeight: 480; debugUIEnabled: false;">
+    renderer="antialias: false; precision: mediump;"
+    arjs="sourceType: webcam; debugUIEnabled: false;">
     <a-marker preset="hiro" id="hiro-marker">
       <a-entity id="model-root"></a-entity>
     </a-marker>
