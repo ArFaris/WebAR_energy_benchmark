@@ -8,7 +8,6 @@ from .config import (
     LINE_STYLES,
     MODE_LABELS,
     PLATFORM_COLORS,
-    PLATFORM_HATCHES,
     PROFILE_LABELS,
 )
 
@@ -34,8 +33,6 @@ def configure_plot_style():
     plt.rcParams["grid.color"] = "#D8CFC7"
     plt.rcParams["grid.linestyle"] = "--"
     plt.rcParams["grid.linewidth"] = 0.65
-    plt.rcParams["hatch.color"] = "#7A6555"
-    plt.rcParams["hatch.linewidth"] = 0.65
 
 
 def style_axes(ax):
@@ -111,7 +108,6 @@ def plot_grouped_bars(
             color=PLATFORM_COLORS[platform],
             edgecolor=PLATFORM_EDGES[platform],
             linewidth=0.9,
-            hatch=PLATFORM_HATCHES[platform],
             zorder=3,
         )
         for bar, val in zip(bars, vals):
